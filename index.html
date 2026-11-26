@@ -27,11 +27,11 @@
   .bar { display: flex; align-items: center; gap: 10px; padding: 10px 12px; flex-wrap: wrap; }
   .brand { font-weight: 650; font-size: 17px; padding: 0 6px; }
   form { flex: 1; display: flex; gap: 8px; min-width: 260px; }
-  input[type=text] {
+  input[type=text], input[type=search] {
     flex: 1; height: 42px; padding: 0 14px; border-radius: 12px; font: inherit; font-size: 16px; color: var(--ink);
     background: rgba(0,0,0,0.25); border: 1px solid var(--glass-line); outline: none;
   }
-  input[type=text]:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(139,123,255,0.3); }
+  input[type=text]:focus, input[type=search]:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(139,123,255,0.3); }
   button, .btn {
     height: 42px; padding: 0 16px; border-radius: 12px; font: inherit; font-weight: 600; cursor: pointer;
     color: var(--ink); background: rgba(255,255,255,0.12); border: 1px solid var(--glass-line); text-decoration: none;
@@ -58,13 +58,40 @@
   .pill { font-size: 13px; padding: 4px 10px; border-radius: 999px; background: rgba(94,224,160,0.15); color: var(--ok); }
   .pill[hidden], button[hidden] { display: none; }
   .saved { font-size: 13px; color: var(--ink-soft); }
-  .library { padding: 14px 16px; }
-  .library h2 { font-size: 15px; margin: 0 0 8px; }
-  .row { display: flex; align-items: center; gap: 12px; padding: 10px 4px; border-top: 1px solid rgba(255,255,255,0.08); cursor: pointer; border-radius: 8px; }
-  .row:hover { background: rgba(255,255,255,0.06); }
-  .row .t { flex: 1; }
-  .row .meta { font-size: 13px; color: var(--ink-soft); white-space: nowrap; }
-  .empty { color: var(--ink-soft); font-size: 14px; padding: 6px 4px; }
+  .library { padding: 14px 16px 16px; }
+  .lib-head { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 12px; }
+  .lib-head h2 { flex: 1; font-size: 16px; margin: 0; min-width: 150px; }
+  .seg { display: flex; gap: 3px; padding: 3px; border-radius: 12px; background: rgba(0,0,0,0.2); border: 1px solid var(--glass-line); }
+  .seg button { height: 34px; padding: 0 12px; border: 0; background: transparent; font-size: 13px; white-space: nowrap; justify-content: center; }
+  .seg button[aria-pressed=true] { background: rgba(255,255,255,0.16); }
+  .count { opacity: 0.7; font-weight: 500; }
+  #search { flex: 0 1 220px; height: 40px; }
+  .cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 12px; }
+  .card { position: relative; border-radius: 14px; background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1); cursor: pointer; transition: transform .15s, background .15s; }
+  .card:hover { background: rgba(255,255,255,0.1); transform: translateY(-2px); }
+  .card:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .card.is-now { border-color: var(--accent); }
+  .thumb { position: relative; aspect-ratio: 16/9; border-radius: 13px 13px 0 0; overflow: hidden; background: rgba(0,0,0,0.35); }
+  .thumb img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; }
+  .badge { position: absolute; right: 6px; bottom: 10px; font-size: 12px; padding: 1px 7px; border-radius: 6px; background: rgba(0,0,0,0.75); color: #fff; white-space: nowrap; }
+  .tag-now { position: absolute; left: 6px; top: 6px; font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 6px; background: var(--accent); color: #fff; }
+  .prog { position: absolute; left: 0; right: 0; bottom: 0; height: 4px; background: rgba(255,255,255,0.25); }
+  .prog i { display: block; height: 100%; background: var(--accent); }
+  .card-body { padding: 8px 6px 10px 10px; display: flex; gap: 4px; align-items: flex-start; }
+  .card-text { flex: 1; }
+  .card-title { font-size: 14px; font-weight: 600; line-height: 1.35; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  .card-sub { font-size: 12px; color: var(--ink-soft); margin-top: 3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .more { width: 32px; height: 32px; padding: 0; justify-content: center; flex: none; background: transparent; border-color: transparent; font-size: 18px; line-height: 1; }
+  .menu { position: absolute; right: 6px; top: calc(100% - 6px); z-index: 5; min-width: 210px; padding: 6px; border-radius: 12px; background: rgba(22,26,46,0.97); border: 1px solid var(--glass-line); box-shadow: 0 12px 30px rgba(0,0,0,0.45); display: grid; gap: 2px; }
+  .menu button, .menu a { height: 38px; justify-content: flex-start; background: transparent; border: 0; font-weight: 500; font-size: 14px; padding: 0 10px; border-radius: 8px; }
+  .menu button:hover, .menu a:hover { background: rgba(255,255,255,0.1); }
+  .menu .danger { color: var(--bad); }
+  .empty { color: var(--ink-soft); font-size: 14px; padding: 18px 4px; text-align: center; grid-column: 1 / -1; }
+  .toast { position: fixed; left: 50%; bottom: 20px; transform: translateX(-50%); z-index: 20; display: flex; align-items: center; gap: 12px; padding: 8px 8px 8px 16px; border-radius: 14px; background: rgba(22,26,46,0.96); border: 1px solid var(--glass-line); box-shadow: 0 12px 30px rgba(0,0,0,0.45); max-width: calc(100% - 32px); font-size: 14px; }
+  .toast[hidden] { display: none; }
+  .toast span { overflow-wrap: anywhere; }
+  .toast button { height: 34px; flex: none; }
+  @media (max-width: 600px) { .lib-head h2 { flex: 1 1 100%; } #search { flex: 1 1 100%; } .seg { flex: 1 1 100%; } .seg button { flex: 1; padding: 0 6px; } }
 </style>
 </head>
 <body>
@@ -99,10 +126,19 @@
   </section>
 
   <section class="glass library">
-    <h2>Continue watching</h2>
-    <div id="list"></div>
+    <div class="lib-head">
+      <h2>Continue watching</h2>
+      <div class="seg" role="group" aria-label="Show videos">
+        <button type="button" data-filter="in-progress" aria-pressed="true">In progress <span class="count" id="count-in-progress"></span></button>
+        <button type="button" data-filter="finished" aria-pressed="false">Finished <span class="count" id="count-finished"></span></button>
+        <button type="button" data-filter="all" aria-pressed="false">All</button>
+      </div>
+      <input id="search" type="search" placeholder="Search titles or channels" aria-label="Search your videos">
+    </div>
+    <div id="list" class="cards"></div>
   </section>
 </div>
+<div class="toast" id="toast" role="status" hidden><span id="toast-text"></span><button type="button" id="toast-action" hidden>Undo</button></div>
 
 <script id="core">
 var YTCore = (function () {
@@ -229,6 +265,8 @@ var YTCore = (function () {
   function createStore(adapter, now) {
     now = now || function () { return Date.now(); };
     var lastError = null;
+    var lastStamp = 0;
+    function stamp() { var t = now(); if (t <= lastStamp) t = lastStamp + 1; lastStamp = t; return t; }
 
     function read() {
       var raw;
@@ -264,7 +302,7 @@ var YTCore = (function () {
           if (meta.title) v.title = str(meta.title, 300);
           if (meta.channel) v.channel = str(meta.channel, 200);
           if (num(meta.duration, 0) > 0) v.duration = num(meta.duration, 0);
-          v.lastWatchedAt = now();
+          v.lastWatchedAt = stamp();
           st.videos[id] = v;
           st.settings.lastVideoId = id;
         });
@@ -278,14 +316,14 @@ var YTCore = (function () {
           if (v.duration > 0 && p > v.duration) p = v.duration;
           v.position = p;
           v.status = isNearEnd(p, v.duration) ? 'finished' : 'in-progress';
-          v.lastWatchedAt = now();
+          v.lastWatchedAt = stamp();
           st.videos[id] = v;
         });
       },
       resetVideo: function (id) {
         return update(function (st) {
           var v = st.videos[id]; if (!v) return false;
-          v.position = 0; v.status = 'in-progress'; v.lastWatchedAt = now();
+          v.position = 0; v.status = 'in-progress'; v.lastWatchedAt = stamp();
         });
       },
       removeVideo: function (id) {
@@ -294,6 +332,19 @@ var YTCore = (function () {
           delete st.videos[id];
           if (st.settings.lastVideoId === id) st.settings.lastVideoId = null;
         });
+      },
+      setStatus: function (id, status) {
+        if (status !== 'finished' && status !== 'in-progress') return false;
+        return update(function (st) {
+          var v = st.videos[id]; if (!v) return false;
+          v.status = status;
+          if (status === 'in-progress' && isNearEnd(v.position, v.duration)) v.position = 0;
+        });
+      },
+      putVideo: function (v) {
+        var clean = v && normalizeVideo(v, v.id);
+        if (!clean) return false;
+        return update(function (st) { st.videos[clean.id] = clean; });
       },
       setSetting: function (k, val) {
         return update(function (st) {
@@ -306,7 +357,38 @@ var YTCore = (function () {
     };
   }
 
+  function relativeTime(ts, nowMs) {
+    if (!ts) return '';
+    var s = Math.max(0, Math.floor((nowMs - ts) / 1000));
+    if (s < 60) return 'just now';
+    if (s < 3600) return Math.floor(s / 60) + ' min ago';
+    if (s < 86400) return Math.floor(s / 3600) + ' hr ago';
+    var d = Math.floor(s / 86400);
+    if (d === 1) return 'yesterday';
+    if (d < 7) return d + ' days ago';
+    if (d < 30) return Math.floor(d / 7) + ' wk ago';
+    if (d < 365) return Math.floor(d / 30) + ' mo ago';
+    return Math.floor(d / 365) + ' yr ago';
+  }
+
+  function filterVideos(list, filter, query) {
+    var q = String(query || '').trim().toLowerCase();
+    return list.filter(function (v) {
+      if (filter === 'in-progress' && v.status !== 'in-progress') return false;
+      if (filter === 'finished' && v.status !== 'finished') return false;
+      if (!q) return true;
+      return (v.title + ' ' + v.channel + ' ' + v.id).toLowerCase().indexOf(q) >= 0;
+    });
+  }
+
+  function progressPercent(v) {
+    if (v.status === 'finished') return 100;
+    if (!v.duration) return 0;
+    return Math.min(100, Math.round((v.position / v.duration) * 1000) / 10);
+  }
+
   return {
+    relativeTime: relativeTime, filterVideos: filterVideos, progressPercent: progressPercent,
     KEY: KEY, isValidId: isValidId, parseTime: parseTime, parseVideoLink: parseVideoLink,
     formatTime: formatTime, endMargin: endMargin, isNearEnd: isNearEnd, resumePoint: resumePoint,
     shouldSave: shouldSave, normalizeVideo: normalizeVideo, normalizeState: normalizeState,
@@ -369,7 +451,7 @@ var YTCore = (function () {
   }
 
   function saveNow(force) {
-    if (!current || !playerReady) return;
+    if (!current || !playerReady || current.untracked) return;
     let pos, dur;
     try { pos = player.getCurrentTime(); dur = player.getDuration(); } catch (e) { return; }
     const ok = C.shouldSave({
@@ -381,7 +463,7 @@ var YTCore = (function () {
       current.lastSavedPos = pos;
       lastSavedAt = Date.now();
       tickSavedText();
-      renderList();
+      refreshCard(current.id);
     } else {
       $('storage-banner').hidden = false;
       log('save failed', store.lastError());
@@ -393,7 +475,7 @@ var YTCore = (function () {
     const d = player.getVideoData() || {};
     store.touchVideo(current.id, { title: d.title, channel: d.author, duration: player.getDuration() });
     if (d.title) setNowPlaying(d.title);
-    renderList();
+    refreshCard(current.id);
   }
 
   function openVideo(id, opts) {
@@ -438,11 +520,11 @@ var YTCore = (function () {
     if (!current) return;
     const S = YT.PlayerState;
     if (ev.data === S.PLAYING) {
-      if (playerVideoId() === current.id) { current.hasPlayed = true; clearError(); updateMeta(); }
+      if (playerVideoId() === current.id && !current.untracked) { current.hasPlayed = true; clearError(); updateMeta(); }
     } else if (ev.data === S.PAUSED) {
       saveNow(true);
     } else if (ev.data === S.ENDED) {
-      if (current.hasPlayed && playerVideoId() === current.id) {
+      if (current.hasPlayed && !current.untracked && playerVideoId() === current.id) {
         const dur = player.getDuration();
         store.saveProgress(current.id, dur, dur);
         current.lastSavedPos = dur;
@@ -455,35 +537,192 @@ var YTCore = (function () {
     }
   }
 
+  let filter = 'in-progress';
+  let query = '';
+  let openMenu = null;
+  let toastTimer = null;
+
+  function el(tag, cls, text) {
+    const n = document.createElement(tag);
+    if (cls) n.className = cls;
+    if (text !== undefined) n.textContent = text;
+    return n;
+  }
+
+  function badgeText(v) {
+    if (v.status === 'finished') return 'Watched';
+    if (v.duration && v.position > 0) return C.formatTime(v.duration - v.position) + ' left';
+    return v.duration ? C.formatTime(v.duration) : '';
+  }
+  function subText(v) {
+    return [v.channel, C.relativeTime(v.lastWatchedAt, Date.now())].filter(Boolean).join(' · ');
+  }
+
+  function showToast(text, actionLabel, action, ms) {
+    clearTimeout(toastTimer);
+    $('toast-text').textContent = text;
+    const b = $('toast-action');
+    b.hidden = !actionLabel;
+    b.textContent = actionLabel || '';
+    b.onclick = () => { $('toast').hidden = true; if (action) action(); };
+    $('toast').hidden = false;
+    toastTimer = setTimeout(() => { $('toast').hidden = true; }, ms || 5000);
+  }
+
+  function closeMenu(returnFocus) {
+    if (!openMenu) return;
+    const { menu, button } = openMenu;
+    menu.remove();
+    button.setAttribute('aria-expanded', 'false');
+    if (returnFocus) button.focus();
+    openMenu = null;
+  }
+
+  function linkAt(v) {
+    const t = Math.floor(v.position);
+    return 'https://youtu.be/' + v.id + (t > 0 && v.status !== 'finished' ? '?t=' + t : '');
+  }
+
+  function buildMenu(v, card, button) {
+    const menu = el('div', 'menu');
+    menu.setAttribute('role', 'menu');
+    const item = (label, fn, cls) => {
+      const b = el('button', cls, label);
+      b.type = 'button';
+      b.setAttribute('role', 'menuitem');
+      b.addEventListener('click', (e) => { e.stopPropagation(); closeMenu(false); fn(); });
+      menu.append(b);
+    };
+    const t = Math.floor(v.position);
+    item(t > 0 && v.status !== 'finished' ? 'Copy link at ' + C.formatTime(t) : 'Copy link', async () => {
+      const url = linkAt(v);
+      try { await navigator.clipboard.writeText(url); showToast('Link copied'); }
+      catch (e) { showToast('Copy this link: ' + url, null, null, 12000); }
+    });
+    const yt = el('a', 'btn', 'Open on YouTube');
+    yt.href = 'https://www.youtube.com/watch?v=' + v.id + (t > 0 && v.status !== 'finished' ? '&t=' + t + 's' : '');
+    yt.target = '_blank'; yt.rel = 'noopener noreferrer';
+    yt.setAttribute('role', 'menuitem');
+    yt.addEventListener('click', (e) => { e.stopPropagation(); closeMenu(false); });
+    menu.append(yt);
+    if (v.status === 'finished') {
+      item('Mark as not finished', () => { store.setStatus(v.id, 'in-progress'); renderList(); showToast('Moved to In progress'); });
+    } else {
+      item('Mark as finished', () => { store.setStatus(v.id, 'finished'); renderList(); showToast('Moved to Finished'); });
+    }
+    item('Remove from list', () => removeVideo(v), 'danger');
+    menu.addEventListener('keydown', (e) => {
+      const items = [...menu.querySelectorAll('[role=menuitem]')];
+      const i = items.indexOf(document.activeElement);
+      if (e.key === 'Escape') { e.preventDefault(); closeMenu(true); }
+      else if (e.key === 'ArrowDown') { e.preventDefault(); items[(i + 1) % items.length].focus(); }
+      else if (e.key === 'ArrowUp') { e.preventDefault(); items[(i - 1 + items.length) % items.length].focus(); }
+    });
+    menu.addEventListener('click', (e) => e.stopPropagation());
+    card.append(menu);
+    button.setAttribute('aria-expanded', 'true');
+    openMenu = { menu, button, id: v.id };
+    menu.querySelector('[role=menuitem]').focus();
+  }
+
+  function removeVideo(v) {
+    const copy = store.getVideo(v.id);
+    if (!copy || !store.removeVideo(v.id)) return;
+    const wasCurrent = current && current.id === v.id;
+    if (wasCurrent) { current.untracked = true; current.hasPlayed = false; showPill('Not saving this video'); }
+    renderList();
+    showToast('Removed "' + (copy.title || copy.id) + '"', 'Undo', () => {
+      store.putVideo(copy);
+      if (wasCurrent && current && current.id === v.id) { current.untracked = false; showPill(''); }
+      renderList();
+    });
+  }
+
+  function buildCard(v) {
+    const card = el('div', 'card' + (current && current.id === v.id ? ' is-now' : ''));
+    card.dataset.id = v.id;
+    card.tabIndex = 0;
+    card.setAttribute('role', 'button');
+    card.setAttribute('aria-label', (v.title || 'Untitled video') + ', ' + badgeText(v));
+
+    const thumb = el('div', 'thumb');
+    const img = el('img');
+    img.alt = '';
+    img.loading = 'lazy';
+    img.src = 'https://i.ytimg.com/vi/' + v.id + '/mqdefault.jpg';
+    img.addEventListener('error', () => img.remove());
+    thumb.append(img);
+    if (current && current.id === v.id) thumb.append(el('span', 'tag-now', 'Now playing'));
+    const badge = el('span', 'badge', badgeText(v));
+    if (!badge.textContent) badge.hidden = true;
+    thumb.append(badge);
+    const prog = el('div', 'prog');
+    const bar = el('i');
+    bar.style.width = C.progressPercent(v) + '%';
+    prog.append(bar);
+    thumb.append(prog);
+
+    const body = el('div', 'card-body');
+    const text = el('div', 'card-text');
+    text.append(el('div', 'card-title', v.title || 'Untitled video'), el('div', 'card-sub', subText(v)));
+    const more = el('button', 'more', '⋯');
+    more.type = 'button';
+    more.setAttribute('aria-label', 'More options');
+    more.setAttribute('aria-haspopup', 'menu');
+    more.setAttribute('aria-expanded', 'false');
+    more.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const same = openMenu && openMenu.id === v.id;
+      closeMenu(false);
+      if (!same) buildMenu(store.getVideo(v.id) || v, card, more);
+    });
+    body.append(text, more);
+    card.append(thumb, body);
+
+    const go = () => { closeMenu(false); openVideo(v.id, { autoplay: true }); };
+    card.addEventListener('click', go);
+    card.addEventListener('keydown', (e) => {
+      if (e.target !== card) return;
+      if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); go(); }
+    });
+    return card;
+  }
+
   function renderList() {
+    closeMenu(false);
+    const all = store.listVideos();
+    const counts = { 'in-progress': 0, finished: 0 };
+    all.forEach((v) => { counts[v.status]++; });
+    $('count-in-progress').textContent = counts['in-progress'] || '';
+    $('count-finished').textContent = counts.finished || '';
+    const shown = C.filterVideos(all, filter, query);
     const list = $('list');
-    const vids = store.listVideos();
     list.replaceChildren();
-    if (!vids.length) {
-      const e = document.createElement('div');
-      e.className = 'empty';
-      e.textContent = 'Videos you start will appear here, with where you left off.';
-      list.append(e);
+    if (!shown.length) {
+      let msg;
+      if (!all.length) msg = 'Videos you start will appear here, with where you left off.';
+      else if (query) msg = 'No videos match "' + query.trim() + '".';
+      else if (filter === 'finished') msg = "Videos you finish will move here.";
+      else msg = "You're all caught up. Paste a link to start something new.";
+      list.append(el('div', 'empty', msg));
       return;
     }
-    vids.forEach((v) => {
-      const row = document.createElement('div');
-      row.className = 'row';
-      row.tabIndex = 0;
-      row.setAttribute('role', 'button');
-      const t = document.createElement('span');
-      t.className = 't';
-      t.textContent = (v.title || v.id) + (current && current.id === v.id ? '  (now playing)' : '');
-      const meta = document.createElement('span');
-      meta.className = 'meta';
-      meta.textContent = v.status === 'finished' ? 'Finished'
-        : C.formatTime(v.position) + (v.duration ? ' of ' + C.formatTime(v.duration) : '');
-      row.append(t, meta);
-      const go = () => openVideo(v.id, { autoplay: true });
-      row.addEventListener('click', go);
-      row.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); go(); } });
-      list.append(row);
-    });
+    const frag = document.createDocumentFragment();
+    shown.forEach((v) => frag.append(buildCard(v)));
+    list.append(frag);
+  }
+
+  function refreshCard(id) {
+    const v = store.getVideo(id);
+    const card = v && $('list').querySelector('.card[data-id="' + id + '"]');
+    if (!card || !C.filterVideos([v], filter, query).length) { renderList(); return; }
+    card.querySelector('.prog i').style.width = C.progressPercent(v) + '%';
+    const badge = card.querySelector('.badge');
+    badge.textContent = badgeText(v);
+    badge.hidden = !badge.textContent;
+    card.querySelector('.card-sub').textContent = subText(v);
+    card.querySelector('.card-title').textContent = v.title || 'Untitled video';
+    card.setAttribute('aria-label', (v.title || 'Untitled video') + ', ' + badgeText(v));
   }
 
   function tickSavedText() {
@@ -516,6 +755,17 @@ var YTCore = (function () {
     showPill('Starting over');
     renderList();
   });
+
+  document.querySelectorAll('.seg button').forEach((b) => b.addEventListener('click', () => {
+    filter = b.dataset.filter;
+    document.querySelectorAll('.seg button').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+    renderList();
+  }));
+  $('search').addEventListener('input', (e) => { query = e.target.value; renderList(); });
+  document.addEventListener('click', () => closeMenu(false));
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeMenu(true); });
+  setInterval(() => { if (!openMenu) document.querySelectorAll('.card').forEach((c) => {
+    const v = store.getVideo(c.dataset.id); if (v) c.querySelector('.card-sub').textContent = subText(v); }); }, 60000);
 
   setInterval(() => saveNow(false), SAVE_EVERY_MS);
   setInterval(tickSavedText, 1000);
