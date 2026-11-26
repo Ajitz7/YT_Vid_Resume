@@ -3,162 +3,547 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Resume: setup check</title>
+<title>Resume</title>
 <style>
-  :root { color-scheme: dark; }
-  * { box-sizing: border-box; }
-  body {
-    margin: 0; min-height: 100vh; font: 15px/1.6 system-ui, "Segoe UI", sans-serif; color: #eef1f8;
-    background: radial-gradient(circle at 20% 15%, #5b3fd1 0, transparent 45%),
-                radial-gradient(circle at 85% 80%, #0f8a8a 0, transparent 45%), #0d1020;
-    display: flex; justify-content: center; padding: 32px 16px;
+  :root {
+    color-scheme: dark;
+    --ink: #eef1f8; --ink-soft: #b9c0d6; --accent: #8b7bff;
+    --glass: rgba(255,255,255,0.08); --glass-line: rgba(255,255,255,0.18);
+    --ok: #5ee0a0; --bad: #ff8a8a; --warn: #ffd166;
   }
+  * { box-sizing: border-box; min-width: 0; }
+  body {
+    margin: 0; min-height: 100vh; color: var(--ink);
+    font: 15px/1.55 system-ui, "Segoe UI", sans-serif;
+    background: radial-gradient(circle at 18% 12%, #5b3fd1 0, transparent 45%),
+                radial-gradient(circle at 85% 85%, #0f8a8a 0, transparent 45%), #0d1020;
+    background-attachment: fixed;
+  }
+  .wrap { width: min(1000px, 100%); margin: 0 auto; padding: 20px 16px 40px; display: grid; gap: 14px; }
   .glass {
-    width: min(760px, 100%); padding: 24px; border-radius: 20px;
-    background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.18);
+    background: var(--glass); border: 1px solid var(--glass-line); border-radius: 18px;
     backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px);
   }
-  h1 { font-size: 22px; margin: 0 0 4px; font-weight: 600; }
-  p.sub { margin: 0 0 18px; color: #b9c0d6; }
-  #player-wrap { aspect-ratio: 16/9; border-radius: 12px; overflow: hidden; background: #000; }
-  #player-wrap iframe { width: 100%; height: 100%; display: block; }
-  ul { list-style: none; padding: 0; margin: 18px 0 0; }
-  li { display: flex; gap: 10px; padding: 8px 0; border-bottom: 1px solid rgba(255,255,255,0.08); }
-  .dot { flex: none; width: 22px; text-align: center; font-weight: 700; }
-  .wait .dot { color: #b9c0d6; } .pass .dot { color: #5ee0a0; } .fail .dot { color: #ff8080; } .warn .dot { color: #ffd166; }
-  .detail { color: #b9c0d6; font-size: 13px; display: block; }
-  #swatch { display: inline-block; width: 18px; height: 18px; border-radius: 5px; vertical-align: -4px; margin-left: 6px; border: 1px solid rgba(255,255,255,0.3); }
-  .summary { margin-top: 18px; padding: 12px 14px; border-radius: 12px; background: rgba(255,255,255,0.06); font-weight: 600; }
+  .bar { display: flex; align-items: center; gap: 10px; padding: 10px 12px; flex-wrap: wrap; }
+  .brand { font-weight: 650; font-size: 17px; padding: 0 6px; }
+  form { flex: 1; display: flex; gap: 8px; min-width: 260px; }
+  input[type=text] {
+    flex: 1; height: 42px; padding: 0 14px; border-radius: 12px; font: inherit; font-size: 16px; color: var(--ink);
+    background: rgba(0,0,0,0.25); border: 1px solid var(--glass-line); outline: none;
+  }
+  input[type=text]:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(139,123,255,0.3); }
+  button, .btn {
+    height: 42px; padding: 0 16px; border-radius: 12px; font: inherit; font-weight: 600; cursor: pointer;
+    color: var(--ink); background: rgba(255,255,255,0.12); border: 1px solid var(--glass-line); text-decoration: none;
+    display: inline-flex; align-items: center; gap: 6px;
+  }
+  button:hover, .btn:hover { background: rgba(255,255,255,0.2); }
+  button:focus-visible, .btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  button.primary { background: var(--accent); border-color: transparent; color: #fff; }
+  .form-error { color: var(--bad); font-size: 13px; width: 100%; padding: 0 6px; min-height: 0; }
+  .form-error:empty { display: none; }
+  .banner { padding: 10px 14px; border-radius: 12px; font-size: 14px; background: rgba(255,209,102,0.15); border: 1px solid rgba(255,209,102,0.4); }
+  .banner[hidden] { display: none; }
+  .stage { padding: 12px; }
+  .screen { aspect-ratio: 16/9; border-radius: 12px; overflow: hidden; background: rgba(0,0,0,0.45); position: relative; }
+  .screen iframe { width: 100%; height: 100%; display: block; border: 0; }
+  .placeholder, .error-box {
+    position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center;
+    gap: 10px; text-align: center; padding: 20px; color: var(--ink-soft);
+  }
+  .placeholder[hidden], .error-box[hidden] { display: none; }
+  .error-box { background: rgba(13,16,32,0.92); color: var(--ink); }
+  .now { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-top: 10px; }
+  .now-title { flex: 1; font-weight: 600; min-width: 200px; }
+  .pill { font-size: 13px; padding: 4px 10px; border-radius: 999px; background: rgba(94,224,160,0.15); color: var(--ok); }
+  .pill[hidden], button[hidden] { display: none; }
+  .saved { font-size: 13px; color: var(--ink-soft); }
+  .library { padding: 14px 16px; }
+  .library h2 { font-size: 15px; margin: 0 0 8px; }
+  .row { display: flex; align-items: center; gap: 12px; padding: 10px 4px; border-top: 1px solid rgba(255,255,255,0.08); cursor: pointer; border-radius: 8px; }
+  .row:hover { background: rgba(255,255,255,0.06); }
+  .row .t { flex: 1; }
+  .row .meta { font-size: 13px; color: var(--ink-soft); white-space: nowrap; }
+  .empty { color: var(--ink-soft); font-size: 14px; padding: 6px 4px; }
 </style>
 </head>
 <body>
-<main class="glass">
-  <h1>Setup check</h1>
-  <p class="sub">This page tests whether YouTube works from your GitHub address. Wait about 10 seconds, then send Claude a screenshot or the result line at the bottom.</p>
-  <div id="player-wrap"><div id="player"></div></div>
-  <ul id="checks"></ul>
-  <div class="summary" id="summary">Running checks…</div>
-</main>
+<div class="wrap">
+  <header class="glass bar">
+    <span class="brand">Resume</span>
+    <form id="link-form" autocomplete="off">
+      <input id="link-input" type="text" placeholder="https://youtu.be/dQw4w9WgXcQ" aria-label="YouTube link">
+      <button class="primary" type="submit">Play</button>
+    </form>
+    <div class="form-error" id="form-error" role="alert"></div>
+  </header>
 
-<script>
-{
-  const TEST_VIDEO = 'aqz-KE-bpKQ';
-  const checks = [
-    ['address', 'Page has a real web address'],
-    ['storage', 'Browser can save data (localStorage)'],
-    ['api', 'YouTube player script loads'],
-    ['ready', 'Video loads and reports title and length'],
-    ['seek', 'Player can jump to a saved time'],
-    ['thumb', 'Thumbnail colour can be read']
-  ];
-  const list = document.getElementById('checks');
-  list.innerHTML = checks.map(([id, label]) =>
-    `<li class="wait" id="c-${id}"><span class="dot">…</span><span>${label}<span class="detail" id="d-${id}">Waiting</span></span></li>`).join('');
+  <div class="banner" id="storage-banner" hidden>Saving is switched off in this browser, so positions won't be remembered. Check that cookies and site data are allowed for this site.</div>
+  <div class="banner" id="offline-banner" hidden>You're offline. Videos need the internet, but your saved positions are safe.</div>
 
-  const results = {};
-  function mark(id, state, detail) {
-    results[id] = state;
-    const li = document.getElementById('c-' + id);
-    li.className = state;
-    li.querySelector('.dot').textContent = { pass: '✓', fail: '✗', warn: '!' }[state];
-    document.getElementById('d-' + id).textContent = detail;
-    updateSummary();
-  }
-  function updateSummary() {
-    const done = Object.keys(results).length;
-    const fails = checks.filter(([id]) => results[id] === 'fail').map(([id]) => id);
-    const warns = checks.filter(([id]) => results[id] === 'warn').map(([id]) => id);
-    const el = document.getElementById('summary');
-    if (done < checks.length) { el.textContent = `Running checks… (${done} of ${checks.length})`; return; }
-    el.textContent = fails.length
-      ? `Result: FAILED on ${fails.join(', ')}${warns.length ? ' | warnings: ' + warns.join(', ') : ''}`
-      : `Result: ALL PASSED${warns.length ? ' (warnings: ' + warns.join(', ') + ')' : ''}`;
-  }
+  <section class="glass stage">
+    <div class="screen">
+      <div id="player"></div>
+      <div class="placeholder" id="placeholder">Paste a YouTube link above to start watching.</div>
+      <div class="error-box" id="error-box" hidden>
+        <div id="error-text"></div>
+        <a class="btn" id="error-link" href="#" target="_blank" rel="noopener noreferrer">Open on YouTube</a>
+      </div>
+    </div>
+    <div class="now">
+      <span class="now-title" id="now-title">Nothing playing</span>
+      <span class="pill" id="resume-pill" hidden></span>
+      <span class="saved" id="saved-text"></span>
+      <button type="button" id="start-over" hidden>Start over</button>
+    </div>
+  </section>
 
-  if (location.protocol === 'http:' || location.protocol === 'https:') {
-    mark('address', 'pass', location.origin);
-  } else {
-    mark('address', 'fail', 'Opened as a file (' + location.protocol + '). YouTube will refuse to play with Error 153.');
-  }
+  <section class="glass library">
+    <h2>Continue watching</h2>
+    <div id="list"></div>
+  </section>
+</div>
 
-  try {
-    localStorage.setItem('ytresume.check', String(Date.now()));
-    const ok = localStorage.getItem('ytresume.check') !== null;
-    localStorage.removeItem('ytresume.check');
-    mark('storage', ok ? 'pass' : 'fail', ok ? 'Saved and read back a test value' : 'Value did not read back');
-  } catch (e) {
-    mark('storage', 'fail', 'Storage blocked: ' + e.name);
+<script id="core">
+var YTCore = (function () {
+  'use strict';
+  var KEY = 'ytresume.v1';
+  var ID_RE = /^[A-Za-z0-9_-]{11}$/;
+  var SPEEDS = [0.25, 0.5, 0.75, 1, 1.25, 1.5, 1.75, 2];
+
+  function isValidId(id) { return typeof id === 'string' && ID_RE.test(id); }
+
+  function parseTime(v) {
+    if (v === null || v === undefined || v === '') return null;
+    v = String(v).trim().toLowerCase();
+    if (/^\d+$/.test(v)) return Number(v);
+    var m = v.match(/^(?:(\d+)h)?(?:(\d+)m)?(?:(\d+)s)?$/);
+    if (!m || (!m[1] && !m[2] && !m[3])) return null;
+    return (Number(m[1]) || 0) * 3600 + (Number(m[2]) || 0) * 60 + (Number(m[3]) || 0);
   }
 
-  const img = new Image();
-  img.crossOrigin = 'anonymous';
-  img.onload = () => {
-    try {
-      const c = document.createElement('canvas');
-      c.width = 32; c.height = 18;
-      const ctx = c.getContext('2d');
-      ctx.drawImage(img, 0, 0, 32, 18);
-      const px = ctx.getImageData(0, 0, 32, 18).data;
-      let r = 0, g = 0, b = 0;
-      for (let i = 0; i < px.length; i += 4) { r += px[i]; g += px[i + 1]; b += px[i + 2]; }
-      const n = px.length / 4;
-      const rgb = `rgb(${Math.round(r / n)}, ${Math.round(g / n)}, ${Math.round(b / n)})`;
-      mark('thumb', 'pass', 'Average colour ' + rgb);
-      document.getElementById('d-thumb').insertAdjacentHTML('beforeend', `<span id="swatch" style="background:${rgb}"></span>`);
-    } catch (e) {
-      mark('thumb', 'warn', 'Image loaded but pixels are locked (' + e.name + '). The app will use the ID-based colour fallback.');
+  function parseVideoLink(input) {
+    if (typeof input !== 'string') return null;
+    var s = input.trim();
+    if (!s || s.length > 2000) return null;
+    if (ID_RE.test(s)) return { id: s, start: null };
+    if (!/^https?:\/\//i.test(s)) s = 'https://' + s;
+    var u;
+    try { u = new URL(s); } catch (e) { return null; }
+    var host = u.hostname.toLowerCase().replace(/^(www|m|music)\./, '');
+    var id = null;
+    if (host === 'youtu.be') {
+      id = u.pathname.split('/')[1];
+    } else if (host === 'youtube.com' || host === 'youtube-nocookie.com') {
+      if (u.pathname === '/watch') id = u.searchParams.get('v');
+      else {
+        var pm = u.pathname.match(/^\/(?:shorts|embed|live|v)\/([^/?#]+)/);
+        if (pm) id = pm[1];
+      }
+    } else return null;
+    if (!isValidId(id)) return null;
+    var t = u.searchParams.get('t');
+    if (t === null) t = u.searchParams.get('start');
+    if (t === null && u.hash) {
+      var hm = u.hash.match(/t=([^&]+)/);
+      if (hm) t = hm[1];
     }
-  };
-  img.onerror = () => mark('thumb', 'warn', 'Thumbnail could not load with colour access. The app will use the ID-based colour fallback.');
-  img.src = `https://i.ytimg.com/vi/${TEST_VIDEO}/mqdefault.jpg`;
+    return { id: id, start: parseTime(t) };
+  }
 
-  const apiTimer = setTimeout(() => {
-    if (!results.api) mark('api', 'fail', 'YouTube script did not load in 10 seconds (blocked by network or an ad blocker?)');
-    if (!results.ready) mark('ready', 'fail', 'Player never became ready');
-    if (!results.seek) mark('seek', 'fail', 'Skipped because the player is not ready');
-  }, 10000);
+  function formatTime(sec) {
+    var s = Math.max(0, Math.floor(Number(sec) || 0));
+    var h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60), r = s % 60;
+    var pad = function (n) { return n < 10 ? '0' + n : String(n); };
+    return h ? h + ':' + pad(m) + ':' + pad(r) : m + ':' + pad(r);
+  }
+
+  function endMargin(duration) { return Math.min(30, Math.max(2, duration * 0.05)); }
+  function isNearEnd(pos, duration) { return duration > 0 && pos >= duration - endMargin(duration); }
+
+  function resumePoint(saved, linkStart) {
+    if (linkStart !== null && linkStart !== undefined) return linkStart;
+    if (!saved || saved.status === 'finished') return 0;
+    if (saved.position <= 5) return 0;
+    if (isNearEnd(saved.position, saved.duration)) return 0;
+    return Math.floor(saved.position);
+  }
+
+  function shouldSave(o) {
+    if (!o.hasPlayed) return false;
+    if (o.playerVideoId !== o.currentId) return false;
+    if (typeof o.position !== 'number' || !isFinite(o.position) || o.position < 0) return false;
+    if (o.force) return true;
+    return o.lastSaved === null || o.lastSaved === undefined || Math.abs(o.position - o.lastSaved) >= 1;
+  }
+
+  function num(v, fallback) { v = Number(v); return isFinite(v) && v >= 0 ? v : fallback; }
+  function str(v, max) { return typeof v === 'string' ? v.slice(0, max) : ''; }
+
+  function normalizeVideo(v, id) {
+    if (!isValidId(id) || !v || typeof v !== 'object') return null;
+    var duration = num(v.duration, 0);
+    var position = num(v.position, 0);
+    if (duration > 0 && position > duration) position = duration;
+    return {
+      id: id,
+      title: str(v.title, 300),
+      channel: str(v.channel, 200),
+      duration: duration,
+      position: position,
+      speed: SPEEDS.indexOf(Number(v.speed)) >= 0 ? Number(v.speed) : 1,
+      status: v.status === 'finished' ? 'finished' : 'in-progress',
+      addedAt: num(v.addedAt, 0),
+      lastWatchedAt: num(v.lastWatchedAt, 0)
+    };
+  }
+
+  function emptyState() {
+    return { version: 1, settings: { theme: 'system', adaptiveColour: true, lastVideoId: null }, videos: {} };
+  }
+
+  function normalizeState(obj) {
+    var out = emptyState();
+    if (!obj || typeof obj !== 'object') return out;
+    var s = obj.settings || {};
+    if (['system', 'light', 'dark'].indexOf(s.theme) >= 0) out.settings.theme = s.theme;
+    if (typeof s.adaptiveColour === 'boolean') out.settings.adaptiveColour = s.adaptiveColour;
+    if (isValidId(s.lastVideoId)) out.settings.lastVideoId = s.lastVideoId;
+    var vids = obj.videos && typeof obj.videos === 'object' ? obj.videos : {};
+    Object.keys(vids).forEach(function (id) {
+      var v = normalizeVideo(vids[id], id);
+      if (v) out.videos[id] = v;
+    });
+    return out;
+  }
+
+  function memoryAdapter() {
+    var m = {};
+    return {
+      getItem: function (k) { return Object.prototype.hasOwnProperty.call(m, k) ? m[k] : null; },
+      setItem: function (k, v) { m[k] = String(v); },
+      removeItem: function (k) { delete m[k]; }
+    };
+  }
+
+  function createStore(adapter, now) {
+    now = now || function () { return Date.now(); };
+    var lastError = null;
+
+    function read() {
+      var raw;
+      try { raw = adapter.getItem(KEY); } catch (e) { lastError = e; return emptyState(); }
+      if (!raw) return emptyState();
+      try { return normalizeState(JSON.parse(raw)); }
+      catch (e) {
+        try { adapter.setItem(KEY + '.corrupt-' + now(), raw); } catch (e2) { }
+        lastError = e;
+        return emptyState();
+      }
+    }
+    function write(state) {
+      try { adapter.setItem(KEY, JSON.stringify(state)); lastError = null; return true; }
+      catch (e) { lastError = e; return false; }
+    }
+    function update(fn) { var st = read(); var r = fn(st); if (r === false) return false; return write(st); }
+
+    return {
+      getState: read,
+      lastError: function () { return lastError; },
+      getVideo: function (id) { return read().videos[id] || null; },
+      listVideos: function () {
+        var v = read().videos;
+        return Object.keys(v).map(function (k) { return v[k]; })
+          .sort(function (a, b) { return b.lastWatchedAt - a.lastWatchedAt; });
+      },
+      touchVideo: function (id, meta) {
+        if (!isValidId(id)) return false;
+        meta = meta || {};
+        return update(function (st) {
+          var v = st.videos[id] || normalizeVideo({ addedAt: now() }, id);
+          if (meta.title) v.title = str(meta.title, 300);
+          if (meta.channel) v.channel = str(meta.channel, 200);
+          if (num(meta.duration, 0) > 0) v.duration = num(meta.duration, 0);
+          v.lastWatchedAt = now();
+          st.videos[id] = v;
+          st.settings.lastVideoId = id;
+        });
+      },
+      saveProgress: function (id, position, duration) {
+        if (!isValidId(id)) return false;
+        return update(function (st) {
+          var v = st.videos[id] || normalizeVideo({ addedAt: now() }, id);
+          if (num(duration, 0) > 0) v.duration = num(duration, 0);
+          var p = num(position, 0);
+          if (v.duration > 0 && p > v.duration) p = v.duration;
+          v.position = p;
+          v.status = isNearEnd(p, v.duration) ? 'finished' : 'in-progress';
+          v.lastWatchedAt = now();
+          st.videos[id] = v;
+        });
+      },
+      resetVideo: function (id) {
+        return update(function (st) {
+          var v = st.videos[id]; if (!v) return false;
+          v.position = 0; v.status = 'in-progress'; v.lastWatchedAt = now();
+        });
+      },
+      removeVideo: function (id) {
+        return update(function (st) {
+          if (!st.videos[id]) return false;
+          delete st.videos[id];
+          if (st.settings.lastVideoId === id) st.settings.lastVideoId = null;
+        });
+      },
+      setSetting: function (k, val) {
+        return update(function (st) {
+          if (!Object.prototype.hasOwnProperty.call(st.settings, k)) return false;
+          st.settings[k] = val;
+          var ok = normalizeState(st).settings[k] === val;
+          return ok ? undefined : false;
+        });
+      }
+    };
+  }
+
+  return {
+    KEY: KEY, isValidId: isValidId, parseTime: parseTime, parseVideoLink: parseVideoLink,
+    formatTime: formatTime, endMargin: endMargin, isNearEnd: isNearEnd, resumePoint: resumePoint,
+    shouldSave: shouldSave, normalizeVideo: normalizeVideo, normalizeState: normalizeState,
+    emptyState: emptyState, memoryAdapter: memoryAdapter, createStore: createStore
+  };
+})();
+</script>
+
+<script id="app">
+{
+  const C = YTCore;
+  const $ = (id) => document.getElementById(id);
+  const SAVE_EVERY_MS = 5000;
+
+  let adapter;
+  try {
+    adapter = window.localStorage;
+    adapter.setItem('ytresume.probe', '1');
+    adapter.removeItem('ytresume.probe');
+  } catch (e) {
+    adapter = C.memoryAdapter();
+    $('storage-banner').hidden = false;
+  }
+  const store = C.createStore(adapter);
+
+  let player = null;
+  let apiReady = false;
+  let playerReady = false;
+  let pending = null;
+  let current = null;
+  let lastSavedAt = null;
+
+  function log(...a) { console.info('[Resume]', ...a); }
+
+  function setNowPlaying(text) { $('now-title').textContent = text; }
+  function showPill(text) { const p = $('resume-pill'); p.textContent = text; p.hidden = !text; }
+  function clearError() { $('error-box').hidden = true; }
+
+  function showError(code) {
+    const reasons = {
+      2: "That video ID isn't valid.",
+      5: "The YouTube player hit a problem playing this video.",
+      100: "This video was removed or is private.",
+      101: "The owner doesn't allow this video to play outside YouTube.",
+      150: "The owner doesn't allow this video to play outside YouTube.",
+      153: "YouTube couldn't confirm this page's address."
+    };
+    $('error-text').textContent = (reasons[code] || "This video can't play here.") + ' You can still watch it on YouTube.';
+    const saved = current && store.getVideo(current.id);
+    const t = saved ? Math.floor(saved.position) : 0;
+    const link = $('error-link');
+    link.href = 'https://www.youtube.com/watch?v=' + encodeURIComponent(current.id) + (t > 0 ? '&t=' + t + 's' : '');
+    link.textContent = t > 0 ? 'Open on YouTube at ' + C.formatTime(t) : 'Open on YouTube';
+    $('error-box').hidden = false;
+    log('player error', code);
+  }
+
+  function playerVideoId() {
+    try { return (player.getVideoData() || {}).video_id || null; } catch (e) { return null; }
+  }
+
+  function saveNow(force) {
+    if (!current || !playerReady) return;
+    let pos, dur;
+    try { pos = player.getCurrentTime(); dur = player.getDuration(); } catch (e) { return; }
+    const ok = C.shouldSave({
+      hasPlayed: current.hasPlayed, playerVideoId: playerVideoId(), currentId: current.id,
+      position: pos, lastSaved: current.lastSavedPos, force: force
+    });
+    if (!ok) return;
+    if (store.saveProgress(current.id, pos, dur)) {
+      current.lastSavedPos = pos;
+      lastSavedAt = Date.now();
+      tickSavedText();
+      renderList();
+    } else {
+      $('storage-banner').hidden = false;
+      log('save failed', store.lastError());
+    }
+  }
+
+  function updateMeta() {
+    if (!current || playerVideoId() !== current.id) return;
+    const d = player.getVideoData() || {};
+    store.touchVideo(current.id, { title: d.title, channel: d.author, duration: player.getDuration() });
+    if (d.title) setNowPlaying(d.title);
+    renderList();
+  }
+
+  function openVideo(id, opts) {
+    opts = opts || {};
+    if (!C.isValidId(id)) return;
+    if (!apiReady) { pending = { id, opts }; setNowPlaying('Loading player…'); return; }
+    saveNow(true);
+    const saved = store.getVideo(id);
+    const startAt = C.resumePoint(saved, opts.start);
+    store.touchVideo(id, {});
+    current = { id, hasPlayed: false, lastSavedPos: null };
+    lastSavedAt = null;
+    clearError();
+    $('placeholder').hidden = true;
+    $('start-over').hidden = false;
+    setNowPlaying(saved && saved.title ? saved.title : 'Loading video…');
+    if (startAt > 0) showPill((opts.start != null ? 'Starting at ' : 'Resumed at ') + C.formatTime(startAt));
+    else if (saved && saved.status === 'finished') showPill('Watched before, starting over');
+    else showPill('');
+
+    if (!player) {
+      player = new YT.Player('player', {
+        host: 'https://www.youtube-nocookie.com',
+        videoId: id,
+        playerVars: { playsinline: 1, rel: 0, start: Math.floor(startAt), origin: location.origin },
+        events: {
+          onReady: (ev) => { playerReady = true; if (opts.autoplay) ev.target.playVideo(); updateMeta(); },
+          onStateChange: onState,
+          onError: (ev) => showError(ev.data)
+        }
+      });
+    } else if (opts.autoplay) {
+      player.loadVideoById({ videoId: id, startSeconds: startAt });
+    } else {
+      player.cueVideoById({ videoId: id, startSeconds: startAt });
+    }
+    renderList();
+    log('open', id, 'at', startAt);
+  }
+
+  function onState(ev) {
+    if (!current) return;
+    const S = YT.PlayerState;
+    if (ev.data === S.PLAYING) {
+      if (playerVideoId() === current.id) { current.hasPlayed = true; clearError(); updateMeta(); }
+    } else if (ev.data === S.PAUSED) {
+      saveNow(true);
+    } else if (ev.data === S.ENDED) {
+      if (current.hasPlayed && playerVideoId() === current.id) {
+        const dur = player.getDuration();
+        store.saveProgress(current.id, dur, dur);
+        current.lastSavedPos = dur;
+        lastSavedAt = Date.now();
+        showPill('Finished');
+        renderList();
+      }
+    } else if (ev.data === S.CUED) {
+      updateMeta();
+    }
+  }
+
+  function renderList() {
+    const list = $('list');
+    const vids = store.listVideos();
+    list.replaceChildren();
+    if (!vids.length) {
+      const e = document.createElement('div');
+      e.className = 'empty';
+      e.textContent = 'Videos you start will appear here, with where you left off.';
+      list.append(e);
+      return;
+    }
+    vids.forEach((v) => {
+      const row = document.createElement('div');
+      row.className = 'row';
+      row.tabIndex = 0;
+      row.setAttribute('role', 'button');
+      const t = document.createElement('span');
+      t.className = 't';
+      t.textContent = (v.title || v.id) + (current && current.id === v.id ? '  (now playing)' : '');
+      const meta = document.createElement('span');
+      meta.className = 'meta';
+      meta.textContent = v.status === 'finished' ? 'Finished'
+        : C.formatTime(v.position) + (v.duration ? ' of ' + C.formatTime(v.duration) : '');
+      row.append(t, meta);
+      const go = () => openVideo(v.id, { autoplay: true });
+      row.addEventListener('click', go);
+      row.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); go(); } });
+      list.append(row);
+    });
+  }
+
+  function tickSavedText() {
+    const el = $('saved-text');
+    if (!lastSavedAt) { el.textContent = ''; return; }
+    const s = Math.round((Date.now() - lastSavedAt) / 1000);
+    el.textContent = s < 3 ? 'Saved just now' : 'Saved ' + s + 's ago';
+  }
+
+  $('link-form').addEventListener('submit', (e) => {
+    e.preventDefault();
+    const input = $('link-input');
+    const parsed = C.parseVideoLink(input.value);
+    if (!parsed) {
+      $('form-error').textContent = "That doesn't look like a YouTube video link. Check it and try again.";
+      input.focus();
+      return;
+    }
+    $('form-error').textContent = '';
+    input.value = '';
+    openVideo(parsed.id, { start: parsed.start, autoplay: true });
+  });
+  $('link-input').addEventListener('input', () => { $('form-error').textContent = ''; });
+
+  $('start-over').addEventListener('click', () => {
+    if (!current || !playerReady) return;
+    store.resetVideo(current.id);
+    current.lastSavedPos = 0;
+    player.seekTo(0, true);
+    showPill('Starting over');
+    renderList();
+  });
+
+  setInterval(() => saveNow(false), SAVE_EVERY_MS);
+  setInterval(tickSavedText, 1000);
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') saveNow(true); });
+  window.addEventListener('pagehide', () => saveNow(true));
+  window.addEventListener('storage', (e) => { if (e.key === C.KEY) renderList(); });
+
+  const setOnline = () => { $('offline-banner').hidden = navigator.onLine; };
+  window.addEventListener('online', setOnline);
+  window.addEventListener('offline', setOnline);
+  setOnline();
 
   window.onYouTubeIframeAPIReady = () => {
-    mark('api', 'pass', 'Script loaded from youtube.com');
-    let seekStarted = false;
-    const player = new YT.Player('player', {
-      host: 'https://www.youtube-nocookie.com',
-      videoId: TEST_VIDEO,
-      playerVars: { playsinline: 1, rel: 0, origin: location.origin },
-      events: {
-        onReady: (ev) => {
-          clearTimeout(apiTimer);
-          const p = ev.target;
-          const title = (p.getVideoData() || {}).title || '(no title)';
-          const dur = Math.round(p.getDuration());
-          mark('ready', dur > 0 ? 'pass' : 'warn', `"${title}", ${dur} seconds long`);
-          p.mute();
-          seekStarted = true;
-          p.seekTo(30, true);
-          p.playVideo();
-          setTimeout(() => {
-            const t = p.getCurrentTime();
-            p.pauseVideo();
-            p.unMute();
-            mark('seek', t >= 29 ? 'pass' : 'fail', `Asked for 0:30, player is at ${t.toFixed(1)}s`);
-          }, 3000);
-        },
-        onError: (ev) => {
-          clearTimeout(apiTimer);
-          const why = { 2: 'invalid video ID', 5: 'HTML5 player error', 100: 'video not found or private',
-                        101: 'embedding disabled by owner', 150: 'embedding disabled by owner',
-                        153: 'page address not sent to YouTube (Error 153)' }[ev.data] || 'unknown';
-          if (!results.ready) mark('ready', 'fail', `YouTube error ${ev.data}: ${why}`);
-          if (!results.seek) mark('seek', 'fail', seekStarted ? 'Error during seek' : 'Skipped because the video did not load');
-        }
-      }
-    });
+    apiReady = true;
+    log('YouTube API ready');
+    if (pending) { const p = pending; pending = null; openVideo(p.id, p.opts); }
   };
+  const api = document.createElement('script');
+  api.src = 'https://www.youtube.com/iframe_api';
+  api.onerror = () => {
+    $('placeholder').textContent = "Couldn't reach YouTube. Check your internet connection, or pause your ad blocker for this site.";
+    $('placeholder').hidden = false;
+  };
+  document.head.appendChild(api);
 
-  const s = document.createElement('script');
-  s.src = 'https://www.youtube.com/iframe_api';
-  s.onerror = () => { mark('api', 'fail', 'YouTube script was blocked from loading'); };
-  document.head.appendChild(s);
+  renderList();
+  const last = store.getState().settings.lastVideoId;
+  if (last) openVideo(last, { autoplay: false });
 }
 </script>
 </body>
