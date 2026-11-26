@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Resume: setup check</title>
+<style>
+  :root { color-scheme: dark; }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; min-height: 100vh; font: 15px/1.6 system-ui, "Segoe UI", sans-serif; color: #eef1f8;
+    background: radial-gradient(circle at 20% 15%, #5b3fd1 0, transparent 45%),
+                radial-gradient(circle at 85% 80%, #0f8a8a 0, transparent 45%), #0d1020;
+    display: flex; justify-content: center; padding: 32px 16px;
+  }
+  .glass {
+    width: min(760px, 100%); padding: 24px; border-radius: 20px;
+    background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.18);
+    backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px);
+  }
+  h1 { font-size: 22px; margin: 0 0 4px; font-weight: 600; }
+  p.sub { margin: 0 0 18px; color: #b9c0d6; }
+  #player-wrap { aspect-ratio: 16/9; border-radius: 12px; overflow: hidden; background: #000; }
+  #player-wrap iframe { width: 100%; height: 100%; display: block; }
+  ul { list-style: none; padding: 0; margin: 18px 0 0; }
+  li { display: flex; gap: 10px; padding: 8px 0; border-bottom: 1px solid rgba(255,255,255,0.08); }
+  .dot { flex: none; width: 22px; text-align: center; font-weight: 700; }
+  .wait .dot { color: #b9c0d6; } .pass .dot { color: #5ee0a0; } .fail .dot { color: #ff8080; } .warn .dot { color: #ffd166; }
+  .detail { color: #b9c0d6; font-size: 13px; display: block; }
+  #swatch { display: inline-block; width: 18px; height: 18px; border-radius: 5px; vertical-align: -4px; margin-left: 6px; border: 1px solid rgba(255,255,255,0.3); }
+  .summary { margin-top: 18px; padding: 12px 14px; border-radius: 12px; background: rgba(255,255,255,0.06); font-weight: 600; }
+</style>
+</head>
+<body>
+<main class="glass">
+  <h1>Setup check</h1>
+  <p class="sub">This page tests whether YouTube works from your GitHub address. Wait about 10 seconds, then send Claude a screenshot or the result line at the bottom.</p>
+  <div id="player-wrap"><div id="player"></div></div>
+  <ul id="checks"></ul>
+  <div class="summary" id="summary">Running checks…</div>
+</main>
+
+<script>
+{
+  const TEST_VIDEO = 'aqz-KE-bpKQ';
+  const checks = [
+    ['address', 'Page has a real web address'],
+    ['storage', 'Browser can save data (localStorage)'],
+    ['api', 'YouTube player script loads'],
+    ['ready', 'Video loads and reports title and length'],
+    ['seek', 'Player can jump to a saved time'],
+    ['thumb', 'Thumbnail colour can be read']
+  ];
+  const list = document.getElementById('checks');
+  list.innerHTML = checks.map(([id, label]) =>
+    `<li class="wait" id="c-${id}"><span class="dot">…</span><span>${label}<span class="detail" id="d-${id}">Waiting</span></span></li>`).join('');
+
+  const results = {};
+  function mark(id, state, detail) {
+    results[id] = state;
+    const li = document.getElementById('c-' + id);
+    li.className = state;
+    li.querySelector('.dot').textContent = { pass: '✓', fail: '✗', warn: '!' }[state];
+    document.getElementById('d-' + id).textContent = detail;
+    updateSummary();
+  }
+  function updateSummary() {
+    const done = Object.keys(results).length;
+    const fails = checks.filter(([id]) => results[id] === 'fail').map(([id]) => id);
+    const warns = checks.filter(([id]) => results[id] === 'warn').map(([id]) => id);
+    const el = document.getElementById('summary');
+    if (done < checks.length) { el.textContent = `Running checks… (${done} of ${checks.length})`; return; }
+    el.textContent = fails.length
+      ? `Result: FAILED on ${fails.join(', ')}${warns.length ? ' | warnings: ' + warns.join(', ') : ''}`
+      : `Result: ALL PASSED${warns.length ? ' (warnings: ' + warns.join(', ') + ')' : ''}`;
+  }
+
+  if (location.protocol === 'http:' || location.protocol === 'https:') {
+    mark('address', 'pass', location.origin);
+  } else {
+    mark('address', 'fail', 'Opened as a file (' + location.protocol + '). YouTube will refuse to play with Error 153.');
+  }
+
+  try {
+    localStorage.setItem('ytresume.check', String(Date.now()));
+    const ok = localStorage.getItem('ytresume.check') !== null;
+    localStorage.removeItem('ytresume.check');
+    mark('storage', ok ? 'pass' : 'fail', ok ? 'Saved and read back a test value' : 'Value did not read back');
+  } catch (e) {
+    mark('storage', 'fail', 'Storage blocked: ' + e.name);
+  }
+
+  const img = new Image();
+  img.crossOrigin = 'anonymous';
+  img.onload = () => {
+    try {
+      const c = document.createElement('canvas');
+      c.width = 32; c.height = 18;
+      const ctx = c.getContext('2d');
+      ctx.drawImage(img, 0, 0, 32, 18);
+      const px = ctx.getImageData(0, 0, 32, 18).data;
+      let r = 0, g = 0, b = 0;
+      for (let i = 0; i < px.length; i += 4) { r += px[i]; g += px[i + 1]; b += px[i + 2]; }
+      const n = px.length / 4;
+      const rgb = `rgb(${Math.round(r / n)}, ${Math.round(g / n)}, ${Math.round(b / n)})`;
+      mark('thumb', 'pass', 'Average colour ' + rgb);
+      document.getElementById('d-thumb').insertAdjacentHTML('beforeend', `<span id="swatch" style="background:${rgb}"></span>`);
+    } catch (e) {
+      mark('thumb', 'warn', 'Image loaded but pixels are locked (' + e.name + '). The app will use the ID-based colour fallback.');
+    }
+  };
+  img.onerror = () => mark('thumb', 'warn', 'Thumbnail could not load with colour access. The app will use the ID-based colour fallback.');
+  img.src = `https://i.ytimg.com/vi/${TEST_VIDEO}/mqdefault.jpg`;
+
+  const apiTimer = setTimeout(() => {
+    if (!results.api) mark('api', 'fail', 'YouTube script did not load in 10 seconds (blocked by network or an ad blocker?)');
+    if (!results.ready) mark('ready', 'fail', 'Player never became ready');
+    if (!results.seek) mark('seek', 'fail', 'Skipped because the player is not ready');
+  }, 10000);
+
+  window.onYouTubeIframeAPIReady = () => {
+    mark('api', 'pass', 'Script loaded from youtube.com');
+    let seekStarted = false;
+    const player = new YT.Player('player', {
+      host: 'https://www.youtube-nocookie.com',
+      videoId: TEST_VIDEO,
+      playerVars: { playsinline: 1, rel: 0, origin: location.origin },
+      events: {
+        onReady: (ev) => {
+          clearTimeout(apiTimer);
+          const p = ev.target;
+          const title = (p.getVideoData() || {}).title || '(no title)';
+          const dur = Math.round(p.getDuration());
+          mark('ready', dur > 0 ? 'pass' : 'warn', `"${title}", ${dur} seconds long`);
+          p.mute();
+          seekStarted = true;
+          p.seekTo(30, true);
+          p.playVideo();
+          setTimeout(() => {
+            const t = p.getCurrentTime();
+            p.pauseVideo();
+            p.unMute();
+            mark('seek', t >= 29 ? 'pass' : 'fail', `Asked for 0:30, player is at ${t.toFixed(1)}s`);
+          }, 3000);
+        },
+        onError: (ev) => {
+          clearTimeout(apiTimer);
+          const why = { 2: 'invalid video ID', 5: 'HTML5 player error', 100: 'video not found or private',
+                        101: 'embedding disabled by owner', 150: 'embedding disabled by owner',
+                        153: 'page address not sent to YouTube (Error 153)' }[ev.data] || 'unknown';
+          if (!results.ready) mark('ready', 'fail', `YouTube error ${ev.data}: ${why}`);
+          if (!results.seek) mark('seek', 'fail', seekStarted ? 'Error during seek' : 'Skipped because the video did not load');
+        }
+      }
+    });
+  };
+
+  const s = document.createElement('script');
+  s.src = 'https://www.youtube.com/iframe_api';
+  s.onerror = () => { mark('api', 'fail', 'YouTube script was blocked from loading'); };
+  document.head.appendChild(s);
+}
+</script>
+</body>
+</html>
